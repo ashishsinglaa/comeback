@@ -4,7 +4,7 @@ from config import get_settings
 
 settings = get_settings()
 
-engine = create_engine(settings.database_url, echo=True, pool_pre_ping=True)
+engine = create_engine(settings.database_url, echo=False, pool_pre_ping=True, hide_parameters=True)
 
 SessionFactory = sessionmaker(engine, expire_on_commit=True)
 

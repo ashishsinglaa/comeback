@@ -24,5 +24,7 @@ async def invalid_email_or_password(req: Request, exc: InvalidEmailOrPassword):
 
 async def invalid_token(req: Request, exc: InvalidToken):
     return JSONResponse(
-        status_code=status.HTTP_400_BAD_REQUEST, content={"error": "Invalid User"}
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"error": "Invalid User"},
+        headers={"WWW-Authenticate": 'Bearer'},
     )

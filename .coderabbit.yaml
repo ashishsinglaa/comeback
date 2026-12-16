@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+tone_instructions: "Be direct. Explain why something is a problem, not just what to change."
+
+reviews:
+  # chill (default) = balanced, assertive = every finding incl. trivial ones
+  profile: "assertive"
+  high_level_summary: true
+  request_changes_workflow: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+
+  path_filters:
+    - "!**/*.lock"
+    - "!**/__pycache__/**"
+    - "!.venv/**"
+
+  path_instructions:
+    - path: "**/*.py"
+      instructions: |
+        Review for logic correctness, security, and standard Python/FastAPI practice.
+        - Flag unused imports, leftover debug prints, and bare `except:`.
+        - Exceptions must not be swallowed; re-raise after cleanup.
+        - Never log secrets, tokens, passwords, or password hashes.
+
+    - path: "main.py"
+      instructions: |
+        Routes must stay thin: validate input via schemas, call a service, return a response_model.
+        - Check correct status codes (201 for create, 401 vs 403, 409 for conflicts).
+        - No business logic or direct DB queries inside route functions.
+
+    - path: "services/**"
+      instructions: |
+        Services own the business operation and the transaction.
+        - The session must be passed in, never created inside a service.
+        - One business operation = one commit, at the end.
+        - On DB errors, rollback and raise a domain exception (not a DB-specific one).
+        - Check race conditions around check-then-insert; the DB constraint is the real guard.
+
+    - path: "models/**"
+      instructions: |
+        SQLAlchemy 2.0 style only (Mapped / mapped_column).
+        - Money and prices must use Numeric, never float.
+        - Prefer server_default for timestamps.
+        - Check unique constraints, indexes, nullability, and foreign keys.
+
+    - path: "core/security.py"
+      instructions: |
+        Authentication code. Be strict.
+        - JWT must include standard claims (sub as string, exp, iat) and decode must pass an explicit algorithms list.
+        - Secrets must come from settings and must not have an insecure default.
+        - Passwords must be hashed with a modern algorithm (Argon2), never stored or compared in plain text.
+        - Login failures must not reveal whether the email exists.
+
+    - path: "alembic/versions/**"
+      instructions: |
+        Review the migration for data-loss operations (drops, renames seen as drop+add, type changes).
+        - Confirm upgrade() and downgrade() are symmetric.
+        - Flag missing indexes or constraints that the models define.
+
+    - path: "schemas/**"
+      instructions: |
+        Pydantic schemas.
+        - Response schemas must never expose password or password_hash.
+        - Use separate schemas for create, update, and response.
+        - ORM-backed response schemas need from_attributes enabled.

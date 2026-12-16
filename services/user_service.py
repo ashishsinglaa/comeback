@@ -66,6 +66,4 @@ def get_current_user(
     if user is None:
         raise InvalidToken
 
-    print("DEBUG user", user)
-
     return UserProfile(**user.__dict__)

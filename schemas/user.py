@@ -19,7 +19,18 @@ class LoginUserPayload(RegisterUserPayload):
 
 class LoginUserResponse(BaseModel):
     access_token: str
-    
+
+
 class UserProfile(BaseModel):
     id: int
     email: str
+
+
+# balance
+class UserBalance(BaseModel):
+    user_id: int
+    balance: float
+
+
+class UpdateBalancePayload(BaseModel):
+    new_balance: int | float

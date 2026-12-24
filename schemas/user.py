@@ -32,5 +32,5 @@ class UserBalance(BaseModel):
     balance: float
 
 
-class UpdateBalancePayload(BaseModel):
-    new_balance: int | float
+class DepositPayload(BaseModel):
+    amount: int | float = Field(gt=0)

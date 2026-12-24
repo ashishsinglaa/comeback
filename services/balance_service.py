@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import select, update
+from sqlalchemy import select
 from models.balance import UserBalance
 from schemas.user import UserBalance as UserBalanceSchema
 from models.user import User
@@ -12,10 +12,10 @@ def create_zero_balance(user_id: int, session: Session):
     session.add(zero_balance)
 
 
-def get_user_balance(user: User, session: Session):
+def get_user_balance_data(user: User, session: Session):
     query = select(UserBalance).where(UserBalance.user_id == user.id)
     balance_data = session.scalars(query).one_or_none()
-    
+
     if balance_data is None:
         raise NoBalanceFound
 
@@ -23,26 +23,44 @@ def get_user_balance(user: User, session: Session):
         user_id=balance_data.user_id, balance=balance_data.balance
     )
 
-    return user_balance.__dict__
+    return user_balance
 
 
-def update_balance(new_balance: float, user: User, session: Session):
-    query = (
-        update(UserBalance)
-        .where(UserBalance.user_id == user.id)
-        .values(balance=UserBalance.balance + new_balance)
-    )
-    session.execute(query)
+def deposit_service(amount: float, user: User, session: Session):
+    query = select(UserBalance).where(UserBalance.user_id == user.id)
+    user_balance_data = session.scalar(query)
+
+    if user_balance_data is None:
+        raise NoBalanceFound
+
+    user_balance_data.balance += amount
 
     try:
         session.commit()
     except IntegrityError:
         raise BalanceUpdationFailed
 
-    user_balance_query = select(UserBalance).where(UserBalance.user_id == user.id)
-    user_balance = session.scalars(user_balance_query).one_or_none()
-    
-    if user_balance is None:
+    return user_balance_data
+
+
+def deduct_balance_service(amount: float, user: User, session: Session):
+    query = select(UserBalance).where(UserBalance.user_id == user.id)
+    user_balance_data = session.scalar(query)
+
+    if user_balance_data is None:
         raise NoBalanceFound
 
-    return UserBalanceSchema(user_id=user_balance.user_id, balance=user_balance.balance)
+    user_balance_data.balance -= amount
+
+    return user_balance_data
+
+def credited_balance_service(amount: float, session: Session, user: User):
+    query = select(UserBalance).where(UserBalance.user_id == user.id)
+    user_balance_data = session.scalar(query)
+    
+    if user_balance_data is None:
+        raise NoBalanceFound
+    
+    user_balance_data.balance += amount
+    session.add(user_balance_data)
+    return user_balance_data

@@ -6,3 +6,6 @@ class InvalidEmailOrPassword(Exception):
 
 class InvalidToken(Exception):
     pass
+
+class TokenMissing(Exception):
+    pass

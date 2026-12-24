@@ -3,3 +3,6 @@ class BalanceUpdationFailed(Exception):
 
 class NoBalanceFound(Exception):
     pass
+
+class InsufficientBalance(Exception):
+    pass

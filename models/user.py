@@ -12,3 +12,4 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(nullable=False)
 
     balance_data: Mapped["UserBalance"] = relationship(back_populates="user")
+    holdings: Mapped["Holding"] = relationship(back_populates="user")

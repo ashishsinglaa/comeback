@@ -1,2 +1,0 @@
-Claude pr kuch comments h woh address krne h
-Protected routes bna diye h and auth ka kaam pura ho gya h ab github setup krna h and PR raise krni h

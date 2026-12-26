@@ -40,14 +40,14 @@ def login_user_service(email: str, plain_password: str, session: Session):
     # verify if this email exists in our db
     normalized_email = get_normalized_email(email)
     query = select(User).where(User.email == normalized_email)
-    user = session.scalars(query).one_or_none()
+    user = session.scalar(query)
 
     if user is None:
         raise InvalidEmailOrPassword
 
     # validate user password
     is_valid_password = validate_password(
-        plain_password=plain_password, db_password=user.password_hash
+        plain_password=plain_password, hashed_password=user.password_hash
     )
     if not is_valid_password:
         raise InvalidEmailOrPassword
@@ -61,7 +61,7 @@ def get_current_user(
     user_id: int = Depends(decode_token), session: Session = Depends(get_db)
 ):
     query = select(User).where(User.id == user_id)
-    user = session.scalars(query).one_or_none()
+    user = session.scalar(query)
 
     if user is None:
         raise InvalidToken

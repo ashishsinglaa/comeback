@@ -16,11 +16,13 @@ from exceptions.user_exceptions import (
     EmailAlreadyExists,
     InvalidEmailOrPassword,
     InvalidToken,
+    TokenMissing,
 )
 from exceptions.handlers.user import (
-    email_already_register_handle,
-    invalid_email_or_password,
-    invalid_token,
+    email_already_register_handler,
+    invalid_email_or_password_handler,
+    invalid_token_handler,
+    token_missing_handler,
 )
 from fastapi import status
 from fastapi.security import OAuth2PasswordBearer
@@ -32,9 +34,10 @@ app = FastAPI()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 
-app.add_exception_handler(EmailAlreadyExists, email_already_register_handle)
-app.add_exception_handler(InvalidEmailOrPassword, invalid_email_or_password)
-app.add_exception_handler(InvalidToken, invalid_token)
+app.add_exception_handler(EmailAlreadyExists, email_already_register_handler)
+app.add_exception_handler(InvalidEmailOrPassword, invalid_email_or_password_handler)
+app.add_exception_handler(InvalidToken, invalid_token_handler)
+app.add_exception_handler(TokenMissing, token_missing_handler)
 
 
 @app.get("/health")
@@ -67,4 +70,3 @@ def user_login(payload: LoginUserPayload, session: Session = Depends(get_db)):
 @app.get("/profile", response_model=UserProfile)
 def user_profile(user=Depends(get_current_user)):
     return user
-

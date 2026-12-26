@@ -13,6 +13,7 @@ from fastapi import Depends
 from core.security import decode_token
 from database.session import get_db
 from schemas.user import UserProfile
+from services.balance_service import create_zero_balance
 
 
 def create_user_service(email: str, plain_password: str, session: Session):
@@ -27,9 +28,12 @@ def create_user_service(email: str, plain_password: str, session: Session):
     hashed_password = get_hashed_password(plain_password)
     new_user = User(email=normalized_email, password_hash=hashed_password)
     session.add(new_user)
+    session.flush()
+    create_zero_balance(new_user.id, session)
     try:
         session.commit()
-    except IntegrityError:
+        # FIX: integrity error of zero balance also throw email already register
+    except IntegrityError as error:
         session.rollback()
         raise EmailAlreadyExists()
     return new_user

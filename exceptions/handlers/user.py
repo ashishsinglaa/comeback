@@ -32,5 +32,5 @@ async def invalid_token_handler(req: Request, exc: InvalidToken):
 
 async def token_missing_handler(req: Request, exc: TokenMissing):
     return JSONResponse(
-        status_code=status.HTTP_401_UNAUTHORIZED, content={"error": "Token missing"}
+        status_code=status.HTTP_401_UNAUTHORIZED, content={"error": "Token is missing"}
     )

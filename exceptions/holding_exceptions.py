@@ -1,0 +1,2 @@
+class NoHoldingFound(Exception):
+    pass

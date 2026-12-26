@@ -10,9 +10,9 @@ from exceptions.user_exceptions import (
     TokenMissing,
 )
 from exceptions.handlers.user import (
-    email_already_register_handle,
-    invalid_email_or_password,
-    invalid_token,
+    email_already_register_handler,
+    invalid_email_or_password_handler,
+    invalid_token_handler,
     token_missing_handler,
 )
 from exceptions.handlers.balance import (
@@ -48,10 +48,11 @@ app = FastAPI()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 
-app.add_exception_handler(EmailAlreadyExists, email_already_register_handle)
-app.add_exception_handler(InvalidEmailOrPassword, invalid_email_or_password)
-app.add_exception_handler(InvalidToken, invalid_token)
+app.add_exception_handler(EmailAlreadyExists, email_already_register_handler)
+app.add_exception_handler(InvalidEmailOrPassword, invalid_email_or_password_handler)
+app.add_exception_handler(InvalidToken, invalid_token_handler)
 app.add_exception_handler(BalanceUpdationFailed, balance_updation_failed_handler)
+app.add_exception_handler(TokenMissing, token_missing_handler)
 app.add_exception_handler(NoBalanceFound, no_balance_found_handler)
 app.add_exception_handler(InsufficientBalance, insufficient_balance_handler)
 app.add_exception_handler(TokenMissing, token_missing_handler)

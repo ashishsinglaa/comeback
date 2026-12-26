@@ -1,5 +1,4 @@
 from pwdlib import PasswordHash
-from typing import TypedDict
 from config import get_settings
 from datetime import datetime, timezone, timedelta
 from constants.core import ACCESS_TOKEN_EXPIRY_IN_HOURS
@@ -19,18 +18,12 @@ password_hash = PasswordHash.recommended()
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def get_hashed_password(plain_password):
+def get_hashed_password(plain_password: str):
     return password_hash.hash(plain_password)
 
 
-def validate_password(plain_password, db_password):
-    return password_hash.verify(password=plain_password, hash=db_password)
-
-
-# token
-class TokenPayload(TypedDict):
-    id: int
-    email: str
+def validate_password(plain_password: str, hashed_password: str):
+    return password_hash.verify(password=plain_password, hash=hashed_password)
 
 
 def generate_token(id: int):
@@ -45,10 +38,9 @@ def generate_token(id: int):
 
 
 def decode_token(credentials=Depends(bearer_scheme)):
-
     if credentials is None:
         raise TokenMissing
-
+        
     if credentials.credentials is None:
         raise InvalidToken
     try:
